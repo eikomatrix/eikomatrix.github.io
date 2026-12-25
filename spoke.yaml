@@ -1,0 +1,5 @@
+id: eikomatrix
+name: Eikomatrix
+base: https://eikomatrix.github.io
+contentDir: src/pages/blog
+outDir: dist/news-data

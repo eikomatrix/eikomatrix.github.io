@@ -1,0 +1,343 @@
+---
+/**
+ * ModelFlow — the signature diagram.
+ *
+ * The matrix-symbol model flow: eikomatrix, the Eikomatrix Matrix Symbol
+ * Model, sits at the centre as the format-free Matrix. The format model
+ * eikomatrix-qr projects into it through ToMatrix and FromMatrix; the
+ * Ruby, Python and TypeScript bindings and the eikomatrix command carry
+ * that engine to their runtimes; and eikogram (drawing) and eikopixel
+ * (raster) receive the symbol's SVG and PNG projections. Connector dashes
+ * march under animation, disabled for prefers-reduced-motion.
+ */
+
+// A 5x5 module glyph for the format-model node: a ring with a core.
+const glyph = ['11111', '10001', '10101', '10001', '11111'];
+const glyphCells: { x: number; y: number }[] = [];
+for (let row = 0; row < 5; row++) {
+  for (let col = 0; col < 5; col++) {
+    if (glyph[row][col] === '1') {
+      glyphCells.push({ x: 141 + col * 5, y: 268 + row * 5 });
+    }
+  }
+}
+
+// Seven modules for the hub glyph: one row of the grid.
+const hubCells = [0, 1, 2, 3, 4, 5, 6].map((i) => 430 + i * 9);
+---
+
+<section class="model-flow" id="model-flow">
+  <header class="flow-head">
+    <p class="eyebrow">The model flow</p>
+    <h2>eikomatrix at the centre, symbologies as peers</h2>
+    <p class="flow-lede">
+      One module grid. The format model projects its QrMatrix into eikomatrix
+      through <code>ToMatrix</code> and <code>FromMatrix</code>, so the
+      super-model stays format-free and the format model keeps the symbology.
+    </p>
+  </header>
+
+  <figure class="flow-figure">
+    <svg
+      class="flow-svg"
+      viewBox="0 0 920 470"
+      role="img"
+      aria-labelledby="flow-title flow-desc"
+      preserveAspectRatio="xMidYMid meet"
+    >
+      <title id="flow-title">The eikomatrix model flow</title>
+      <desc id="flow-desc">
+        The eikomatrix matrix-symbol super-model sits at the centre with its
+        Matrix, ToMatrix and FromMatrix traits, and shared LossReport. The
+        eikomatrix-qr format model projects into it, the Ruby, Python and
+        TypeScript bindings and the eikomatrix command carry the engine to
+        their runtimes, and eikogram and eikopixel receive the symbol's
+        drawing and raster projections.
+      </desc>
+
+      <defs>
+        <pattern id="flow-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M 24 0 L 0 0 L 0 24" class="grid-line"></path>
+        </pattern>
+        <marker id="head-format" viewBox="0 0 10 10" refX="9" refY="5"
+          markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" class="head head-format"></path>
+        </marker>
+      </defs>
+
+      <rect class="flow-canvas" x="0" y="0" width="920" height="470" rx="18"></rect>
+      <rect class="flow-grid-layer" x="0" y="0" width="920" height="470" rx="18" fill="url(#flow-grid)"></rect>
+
+      <!-- projection wire: neutral base + coloured marching-dash overlay -->
+      <g class="connectors">
+        <path class="wire" d="M 260 240 C 285 240, 300 232, 330 224"
+          marker-start="url(#head-format)" marker-end="url(#head-format)"></path>
+        <path class="wire-flow" d="M 260 240 C 285 240, 300 232, 330 224"></path>
+
+        <!-- the runtime bus: the hub to the bindings and the command -->
+        <path class="wire wire-bind" d="M 590 225 L 645 225"></path>
+        <path class="wire wire-bind" d="M 645 133 L 645 313"></path>
+        <path class="wire wire-bind" d="M 645 133 L 660 133"></path>
+        <path class="wire wire-bind" d="M 645 193 L 660 193"></path>
+        <path class="wire wire-bind" d="M 645 253 L 660 253"></path>
+        <path class="wire wire-bind" d="M 645 313 L 660 313"></path>
+
+        <!-- the projections: the drawing and raster super-models -->
+        <path class="wire wire-projection" d="M 460 300 L 460 345"></path>
+        <path class="wire wire-projection" d="M 460 345 L 365 345 L 365 380"></path>
+        <path class="wire wire-projection" d="M 460 345 L 555 345 L 555 380"></path>
+      </g>
+
+      <!-- wire labels -->
+      <g class="wire-labels">
+        <text class="wire-label label-format" x="292" y="258">projection</text>
+        <text class="wire-label label-projection" x="460" y="337">SVG · PNG</text>
+      </g>
+
+      <!-- eikomatrix-qr: the QR Code and rMQR format model -->
+      <g class="node node-format">
+        <rect x="50" y="180" width="210" height="120" rx="12"></rect>
+        <text class="node-title" x="155" y="222">eikomatrix-qr</text>
+        <text class="node-sub" x="155" y="240">QR Code &middot; Micro QR &middot; rMQR</text>
+        <text class="node-sub" x="155" y="256">encoder &middot; decoder</text>
+        <g class="node-glyph">
+          {glyphCells.map((cell) => (
+            <rect x={cell.x} y={cell.y} width="4" height="4"></rect>
+          ))}
+        </g>
+      </g>
+
+      <!-- eikomatrix: the matrix-symbol super-model -->
+      <g class="node node-hub">
+        <rect x="330" y="150" width="260" height="150" rx="18"></rect>
+        <text class="hub-title" x="460" y="194">eikomatrix</text>
+        <text class="node-sub" x="460" y="214">the matrix-symbol super-model</text>
+        <text class="node-sub" x="460" y="232">Matrix &middot; module grid + quiet zone</text>
+        <text class="node-sub" x="460" y="250">ToMatrix / FromMatrix &middot; shared LossReport</text>
+        <g class="hub-glyph">
+          {hubCells.map((x) => (
+            <rect x={x} y="265" width="6" height="6"></rect>
+          ))}
+        </g>
+      </g>
+
+      <!-- the runtimes -->
+      <g class="column-head">
+        <text class="col-text" x="660" y="98">runtimes</text>
+      </g>
+
+      <g class="node node-bind">
+        <rect x="660" y="110" width="200" height="46" rx="10"></rect>
+        <text class="bind-title" x="676" y="131">Ruby</text>
+        <text class="bind-sub" x="676" y="147">eikomatrix-qr gem</text>
+      </g>
+      <g class="node node-bind">
+        <rect x="660" y="170" width="200" height="46" rx="10"></rect>
+        <text class="bind-title" x="676" y="191">Python</text>
+        <text class="bind-sub" x="676" y="207">eikomatrix-qr &middot; PyPI</text>
+      </g>
+      <g class="node node-bind">
+        <rect x="660" y="230" width="200" height="46" rx="10"></rect>
+        <text class="bind-title" x="676" y="251">TypeScript</text>
+        <text class="bind-sub" x="676" y="267">@eikomatrix/qr &middot; npm</text>
+      </g>
+      <g class="node node-bind node-command">
+        <rect x="660" y="290" width="200" height="46" rx="10"></rect>
+        <text class="bind-title" x="676" y="311">Command</text>
+        <text class="bind-sub" x="676" y="327">eikomatrix validate</text>
+      </g>
+
+      <!-- projections: eikogram (drawing) and eikopixel (raster) -->
+      <g class="node node-projection">
+        <rect x="280" y="380" width="170" height="64" rx="12"></rect>
+        <text class="node-title" x="365" y="408">eikogram</text>
+        <text class="node-sub" x="365" y="426">drawing projection &middot; SVG</text>
+      </g>
+      <g class="node node-projection">
+        <rect x="470" y="380" width="170" height="64" rx="12"></rect>
+        <text class="node-title" x="555" y="408">eikopixel</text>
+        <text class="node-sub" x="555" y="426">raster projection &middot; PNG</text>
+      </g>
+    </svg>
+    <figcaption class="flow-caption">
+      The format model <code>eikomatrix-qr</code> projects into the
+      <code>eikomatrix</code> <code>Matrix</code> through <code>ToMatrix</code>
+      and <code>FromMatrix</code>; the bindings and the <code>eikomatrix</code>
+      command carry that engine to Ruby, Python and TypeScript; and
+      <code>eikogram</code> (drawing) and <code>eikopixel</code> (raster)
+      receive the symbol's SVG and PNG projections. The
+      <code>claricle</code> hub is the home of the package map.
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  .model-flow {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 4.5rem 1.5rem 1rem;
+  }
+  .flow-head {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .flow-head h2 {
+    margin: 0.5rem 0;
+    font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+    letter-spacing: -0.015em;
+  }
+  .flow-lede {
+    color: var(--color-ink-muted);
+    max-width: 620px;
+    margin: 0 auto;
+    font-size: 1.05rem;
+    line-height: 1.55;
+  }
+  .flow-figure {
+    margin: 0;
+  }
+  .flow-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .flow-canvas {
+    fill: var(--color-canvas-soft);
+  }
+  .grid-line {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 1;
+    opacity: 0.07;
+  }
+  .flow-grid-layer {
+    fill: url(#flow-grid);
+    pointer-events: none;
+  }
+
+  .wire {
+    fill: none;
+    stroke: var(--color-line);
+    stroke-width: 2;
+  }
+  .wire-bind {
+    stroke-dasharray: 3 5;
+    stroke: color-mix(in srgb, var(--color-tone-binding) 60%, var(--color-line));
+  }
+  .wire-projection {
+    stroke-dasharray: 3 7;
+  }
+  .wire-flow {
+    fill: none;
+    stroke: var(--color-tone-format);
+    stroke-width: 2;
+    stroke-dasharray: 6 10;
+    stroke-linecap: round;
+    animation: flow-march 1.3s linear infinite;
+  }
+  .head-format { fill: var(--color-tone-format); }
+
+  @keyframes flow-march {
+    to { stroke-dashoffset: -32; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wire-flow { animation: none; }
+  }
+
+  .wire-label,
+  .col-text {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    fill: var(--color-ink-muted);
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: var(--color-canvas-soft);
+    stroke-width: 5;
+    stroke-linejoin: round;
+  }
+  .label-format { fill: var(--color-tone-format); }
+  .label-projection { font-size: 10px; }
+
+  .node rect:first-child {
+    fill: var(--color-canvas);
+    stroke: var(--color-line);
+    stroke-width: 1.5;
+  }
+  .node-format rect:first-child { stroke: var(--color-tone-format); }
+  .node-bind rect:first-child { stroke: color-mix(in srgb, var(--color-tone-binding) 70%, var(--color-line)); }
+  .node-command rect:first-child { stroke: var(--color-tone-command); }
+  .node-projection rect:first-child {
+    stroke: var(--color-ink-muted);
+    stroke-dasharray: 4 4;
+  }
+  .node-hub rect:first-child {
+    stroke: var(--color-ink-brand);
+    stroke-width: 2;
+  }
+
+  .node-title,
+  .hub-title,
+  .node-sub,
+  .bind-title,
+  .bind-sub {
+    font-family: var(--font-sans);
+    text-anchor: middle;
+  }
+  .node-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    fill: var(--color-ink);
+  }
+  .hub-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    fill: var(--color-ink-brand);
+    letter-spacing: 0.02em;
+  }
+  .node-sub {
+    font-size: 11.5px;
+    fill: var(--color-ink-muted);
+  }
+
+  .bind-title {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    fill: var(--color-ink);
+    text-anchor: start;
+  }
+  .bind-sub {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    fill: var(--color-ink-muted);
+    text-anchor: start;
+  }
+
+  .node-glyph rect {
+    fill: color-mix(in srgb, var(--color-tone-format) 60%, transparent);
+  }
+  .hub-glyph rect {
+    fill: color-mix(in srgb, var(--color-ink-brand) 55%, transparent);
+  }
+
+  .flow-caption {
+    margin: 0.9rem auto 0;
+    max-width: 660px;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--color-ink-muted);
+    line-height: 1.55;
+  }
+  .flow-caption code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--color-canvas);
+    border: 1px solid var(--color-line);
+    border-radius: 4px;
+    padding: 0.05rem 0.3rem;
+  }
+</style>

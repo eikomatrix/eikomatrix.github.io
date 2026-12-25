@@ -1,0 +1,399 @@
+---
+import BaseLayout from '../components/BaseLayout.astro';
+import { PROJECTS, ROLE_ORDER, ROLE_META, type Format } from '../data/projects';
+
+const FORMATS: Format[] = ['QR', 'Micro QR', 'rMQR'];
+
+const FORMAT_TOKEN: Partial<Record<Format, string>> = {
+  QR: 'var(--color-fmt-qr)',
+  'Micro QR': 'var(--color-fmt-micro)',
+  rMQR: 'var(--color-fmt-rmqr)',
+};
+
+const provider = (format: Format, role: (typeof ROLE_ORDER)[number]) =>
+  PROJECTS.filter((p) => p.role === role && p.syntaxes.includes(format));
+
+const rows = FORMATS.map((format) => ({
+  format,
+  cells: ROLE_ORDER.map((role) => ({
+    role,
+    projects: provider(format, role),
+  })),
+}));
+
+const PILLARS = [
+  {
+    label: 'Model',
+    body: 'The 2-D matrix-symbol super-model is eikomatrix, the Eikomatrix Matrix Symbol Model. It defines the Matrix — the module grid, with its width, height and row-major dark/light module buffer, and the quiet zone, the light border in modules that projections apply around the grid — and the ToMatrix and FromMatrix projection traits with the shared LossReport. The crate declares no symbology concepts — no QR version, error-correction level, mask number or size class — and performs no I/O.',
+  },
+  {
+    label: 'Format model',
+    body: 'A format model implements the traits in its own crate. eikomatrix-qr is the QR Code (ISO/IEC 18004, including Micro QR Code) and rMQR (ISO/IEC 23941) format model: encoder and decoder, with mode/segment encoding, ECI, FNC1, Structured Append, error correction, mask selection, an explicit QrMatrix model, a model-level decoder, and SVG and PNG projections routed through eikogram and eikopixel. It is published on crates.io at 0.1.2.',
+  },
+  {
+    label: 'Bindings and command',
+    body: 'The encoder and decoder reach three runtimes through native extensions: eikomatrix-qr 0.1.7 on RubyGems (Ruby, built with Magnus), eikomatrix-qr 0.1.0 on PyPI (Python, built with PyO3), and @eikomatrix/qr 0.1.0 on npm (TypeScript, built with wasm-bindgen). The eikomatrix command on RubyGems 0.1.0 validates matrix-symbol files: eikomatrix validate FILE... decodes module-grid text files and PNG projections and reports each decoded symbol as text or as JSON.',
+  },
+  {
+    label: 'Boundaries',
+    body: 'eikomatrix declares no symbology concepts and performs no I/O. The symbology vocabulary and the encoding live in the format model; the super-model holds the Matrix and the projection traits, and the shared LossReport records the losses a projection incurred. The matrix below states, for each matrix-symbol syntax and each role, which project of the register provides it.',
+  },
+  {
+    label: 'Siblings',
+    body: 'The drawing projection of a matrix symbol is eikogram, the Eikogram Drawing Model, and its raster projection is eikopixel, the Eikogram Pixel Model. The vector and raster super-models have their own sites at eikogram.org and eikopixel.org, and the hub and tool of the package map is claricle at github.com/claricle.',
+  },
+];
+---
+
+<BaseLayout
+  title="About — eikomatrix"
+  description="eikomatrix is the Eikomatrix Matrix Symbol Model, the format-free 2-D matrix-symbol super-model: the Matrix module grid and quiet zone, the ToMatrix and FromMatrix projection traits, and the shared LossReport."
+>
+  <section class="container">
+    <header class="section-head">
+      <p class="eyebrow">About</p>
+      <h1>About eikomatrix</h1>
+      <p class="page-lede">
+        eikomatrix is the Eikomatrix Matrix Symbol Model: the format-free 2-D
+        matrix-symbol super-model into which every matrix symbol is projected.
+        The crate declares no symbology concepts and performs no I/O; the
+        format model implements its projection traits in its own crate.
+      </p>
+    </header>
+
+    <div class="pillars">
+      {PILLARS.map((pillar) => (
+        <section class="pillar">
+          <h2 class="pillar-label">{pillar.label}</h2>
+          <p>{pillar.body}</p>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="container">
+    <h2 class="matrix-title">The syntax matrix</h2>
+    <p class="matrix-lede">
+      Every cell is drawn from the project register: each project states the
+      syntaxes it supports, and the matrix crosses those statements with the
+      role the project plays in the model flow.
+    </p>
+    <div class="matrix-scroll">
+      <table class="matrix">
+        <caption class="sr-only">
+          Syntax support by role: which eikomatrix project provides each
+          capability for each matrix-symbol syntax.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Syntax</th>
+            {ROLE_ORDER.map((role) => (
+              <th scope="col">{ROLE_META[role].label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr>
+              <th scope="row" style={`--fmt: ${FORMAT_TOKEN[row.format] ?? 'var(--color-ink-muted)'}`}>
+                {row.format}
+              </th>
+              {row.cells.map((cell) => (
+                <td>
+                  {cell.projects.map((p) => (
+                    <a class="chip" href={p.github} rel="noopener" target="_blank">{p.name}</a>
+                  ))}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <ul class="legend">
+      <li><strong>Released</strong> means published in its package registry; the project grid links each published package.</li>
+      <li><strong>Format models</strong> implement the ToMatrix and FromMatrix traits in their own crates and own their symbology's vocabulary.</li>
+      <li><strong>The super-model</strong> declares no symbology concepts and performs no I/O.</li>
+    </ul>
+    <p class="matrix-more">
+      The full register, with status and links for every project, is on the
+      <a href="/projects/">projects page</a>.
+    </p>
+    <p class="matrix-more">
+      The drawing and raster projections are at
+      <a href="https://www.eikogram.org/" rel="noopener" target="_blank">eikogram.org</a>
+      and
+      <a href="https://www.eikopixel.org/" rel="noopener" target="_blank">eikopixel.org</a>.
+    </p>
+  </section>
+
+  <section class="container">
+    <h2 class="lineage-title">Lineage and identity</h2>
+    <p class="lineage-body">
+      eikomatrix is maintained by Ribose Inc. The program is organized by model
+      family: the
+      <a href="https://github.com/eikomatrix" rel="noopener" target="_blank">eikomatrix</a>
+      organisation on GitHub carries the matrix-symbol family — this
+      super-model, the QR Code and rMQR format model, its bindings and
+      command, and this site — the
+      <a href="https://github.com/eikogram" rel="noopener" target="_blank">eikogram</a>
+      organisation carries the vector family, and the
+      <a href="https://github.com/eikopixel" rel="noopener" target="_blank">eikopixel</a>
+      organisation carries the raster family. The
+      <a href="https://github.com/claricle" rel="noopener" target="_blank">claricle</a>
+      organisation is the suite and hub: the claricle gem and its
+      command-line tool compose the family libraries.
+    </p>
+    <div class="h-card">
+      <img class="u-logo" src="/favicon.svg" width="26" height="26" alt="" />
+      <div>
+        <a class="p-name u-url" href="https://eikomatrix.github.io/">eikomatrix</a>
+        <p class="p-role">The Eikomatrix Matrix Symbol Model: the format-free 2-D matrix-symbol super-model.</p>
+        <p class="p-org">
+          Maintained by <a class="u-url" href="https://www.ribose.com/" rel="noopener" target="_blank">Ribose Inc.</a>
+        </p>
+      </div>
+    </div>
+    <div class="start-row">
+      <a class="start-link" href="/#quickstart">Get started</a>
+      <a class="start-link" href="/projects/">Browse the register</a>
+      <a class="start-link" href="/guide/">Read the guide</a>
+      <a class="start-link" href="/blog/">Read the blog</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+  .section-head {
+    text-align: center;
+    margin: 4rem 0 3rem;
+  }
+  .section-head h1 {
+    margin: 0.5rem 0;
+  }
+  .page-lede {
+    margin: 0 auto;
+    max-width: 640px;
+    color: var(--color-ink-muted);
+    line-height: 1.6;
+  }
+  .pillars {
+    display: grid;
+    gap: 0;
+    margin: 0 0 4rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .pillar {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 2rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .pillar-label {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-ink-brand);
+    line-height: 1.4;
+  }
+  .pillar p {
+    margin: 0;
+    line-height: 1.65;
+    max-width: 64ch;
+  }
+  .matrix-title {
+    margin: 0 0 0.5rem;
+  }
+  .matrix-lede {
+    margin: 0 0 1.5rem;
+    color: var(--color-ink-muted);
+    max-width: 60ch;
+    line-height: 1.6;
+  }
+  .matrix-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    background: var(--color-canvas-soft);
+  }
+  .matrix {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  .matrix thead th {
+    padding: 0.8rem 0.9rem;
+    text-align: left;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-ink-muted);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .matrix tbody th,
+  .matrix tbody td {
+    padding: 0.55rem 0.9rem;
+    border-bottom: 1px solid var(--color-line);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .matrix tbody tr:last-child th,
+  .matrix tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .matrix tbody tr {
+    transition: background 0.15s ease;
+  }
+  .matrix tbody tr:hover {
+    background: color-mix(in srgb, var(--color-ink-brand) 5%, transparent);
+  }
+  .matrix tbody th {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .matrix tbody th::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 0.6rem;
+    border-radius: 2px;
+    background: var(--fmt, var(--color-ink-muted));
+    vertical-align: baseline;
+  }
+  .matrix tbody td {
+    white-space: nowrap;
+  }
+  .chip {
+    display: inline-block;
+    margin: 0.12rem 0.3rem 0.12rem 0;
+    padding: 0.14rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    background: var(--color-canvas);
+    color: var(--color-ink-muted);
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .chip:hover {
+    color: var(--color-ink-brand);
+    border-color: color-mix(in srgb, var(--color-ink-brand) 45%, var(--color-line));
+  }
+  .legend {
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+    color: var(--color-ink-muted);
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+  .legend strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .matrix-more {
+    margin: 1rem 0 0;
+    font-size: 0.9rem;
+  }
+  .matrix-more a {
+    color: var(--color-ink-brand);
+    font-weight: 550;
+  }
+  .matrix-more a:hover {
+    text-decoration: underline;
+  }
+  .lineage-title {
+    margin: 4rem 0 0.5rem;
+  }
+  .lineage-body {
+    margin: 0 0 1.5rem;
+    line-height: 1.65;
+    max-width: 64ch;
+  }
+  .lineage-body a {
+    color: var(--color-ink-brand);
+    font-weight: 550;
+  }
+  .lineage-body a:hover {
+    text-decoration: underline;
+  }
+  .h-card {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 1.1rem 1.3rem;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    background: var(--color-canvas-soft);
+  }
+  .h-card .u-logo {
+    border-radius: 6px;
+    margin-top: 0.15rem;
+  }
+  .h-card .p-name {
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .h-card .p-role {
+    margin: 0.25rem 0;
+    color: var(--color-ink-muted);
+    font-size: 0.9rem;
+  }
+  .h-card .p-org {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--color-ink-muted);
+  }
+  .h-card .p-org a,
+  .h-card .p-name {
+    color: var(--color-ink);
+  }
+  .h-card .p-org a:hover {
+    color: var(--color-ink-brand);
+  }
+  .start-row {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin: 2rem 0 5rem;
+  }
+  .start-link {
+    display: inline-block;
+    padding: 0.55rem 1.2rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .start-link:hover {
+    background: var(--color-canvas-soft);
+    transform: translateY(-1px);
+  }
+  @media (max-width: 720px) {
+    .pillar {
+      grid-template-columns: 1fr;
+      gap: 0.6rem;
+      padding: 1.6rem 0;
+    }
+    .section-head {
+      margin: 3rem 0 2.5rem;
+    }
+  }
+</style>
