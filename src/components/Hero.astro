@@ -1,0 +1,316 @@
+---
+/**
+ * Hero — the eikomatrix thesis.
+ *
+ * The module grid is the super-model's one surface: every matrix symbol is a
+ * projection into it. The hero draws the site's own QR symbol — a real QR
+ * Code for https://eikomatrix.github.io/, produced by the eikomatrix-qr
+ * encoder — module by module, and a scan beam sweeps across it (disabled
+ * under prefers-reduced-motion). The quiet zone stays light and the modules
+ * stay dark in both themes: a QR Code is read as ink on light.
+ */
+import { SITE_SYMBOL } from '../data/site-symbol';
+
+const { rows, quietZone, width, height } = SITE_SYMBOL;
+const span = width + quietZone * 2;
+
+const modules: { x: number; y: number; delay: string }[] = [];
+for (let row = 0; row < height; row++) {
+  for (let col = 0; col < width; col++) {
+    if (rows[row][col] === '1') {
+      modules.push({
+        x: col + quietZone,
+        y: row + quietZone,
+        delay: `${Math.round(((row + col) / (width + height)) * 110) / 100}s`,
+      });
+    }
+  }
+}
+---
+
+<section class="hero">
+  <div class="hero-grid modulegrid" aria-hidden="true"></div>
+
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">eikomatrix &middot; the Eikomatrix Matrix Symbol Model</p>
+      <h1 class="hero-title">
+        One module grid. Every matrix symbol<br class="hero-br" />
+        <em>projects</em> into it.
+      </h1>
+      <p class="hero-lede">
+        eikomatrix is the format-free 2-D matrix-symbol super-model: a
+        <strong>Matrix</strong> carrying the module grid and its quiet zone,
+        the <strong>ToMatrix</strong> and <strong>FromMatrix</strong>
+        projection traits, and the shared <strong>LossReport</strong>.
+      </p>
+      <p class="hero-hub">
+        The super-model declares no symbology concepts and performs no I/O.
+        The format model owns the symbology — QR Code, Micro QR Code and
+        rMQR — and implements the traits; eikomatrix holds the grid it
+        projects into.
+      </p>
+
+      <div class="hero-formats" role="list" aria-label="Supported matrix-symbol syntaxes">
+        <span class="fmt-chip fmt-qr" role="listitem">QR Code</span>
+        <span class="fmt-link" aria-hidden="true">&middot;</span>
+        <span class="fmt-chip fmt-micro" role="listitem">Micro QR</span>
+        <span class="fmt-link" aria-hidden="true">&middot;</span>
+        <span class="fmt-chip fmt-rmqr" role="listitem">rMQR</span>
+      </div>
+
+      <div class="hero-actions">
+        <a class="cta-primary" href="#model-flow">See the model flow</a>
+        <a class="cta-secondary" href="https://github.com/eikomatrix" target="_blank" rel="noopener">
+          eikomatrix on GitHub
+        </a>
+      </div>
+      <p class="hero-sibling">
+        Drawing projection:
+        <a href="https://www.eikogram.org/" target="_blank" rel="noopener">eikogram.org</a>
+        &middot; raster projection:
+        <a href="https://www.eikopixel.org/" target="_blank" rel="noopener">eikopixel.org</a>
+      </p>
+    </div>
+
+    <figure class="hero-symbol">
+      <div class="symbol-plate">
+        <svg
+          class="symbol-svg"
+          viewBox={`0 0 ${span} ${span}`}
+          role="img"
+          aria-label={`QR Code for ${SITE_SYMBOL.payload}`}
+          shape-rendering="crispEdges"
+        >
+          <rect class="symbol-quiet" x="0" y="0" width={span} height={span}></rect>
+          {modules.map((mod) => (
+            <rect
+              class="symbol-module"
+              x={mod.x}
+              y={mod.y}
+              width="1"
+              height="1"
+              style={`animation-delay: ${mod.delay}`}
+            ></rect>
+          ))}
+        </svg>
+        <div class="symbol-beam" aria-hidden="true"></div>
+      </div>
+      <figcaption class="symbol-caption">
+        <span class="symbol-payload">{SITE_SYMBOL.payload}</span>
+        <span class="symbol-meta">
+          {`QR Code · version ${SITE_SYMBOL.version} · error correction ${SITE_SYMBOL.errorLevel} · mask ${SITE_SYMBOL.mask} · ${width} × ${height} modules · ${quietZone}-module quiet zone`}
+        </span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 4.5rem 1.5rem 4rem;
+    isolation: isolate;
+  }
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    mask-image: radial-gradient(ellipse 70% 70% at 78% 45%, black 20%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 78% 45%, black 20%, transparent 78%);
+  }
+  .hero-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.82fr);
+    align-items: center;
+    gap: 3rem;
+  }
+  .hero-copy {
+    text-align: left;
+  }
+  .hero-title {
+    margin: 0.9rem 0 1.2rem;
+    font-size: clamp(2.2rem, 4.6vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+  .hero-title em {
+    font-style: normal;
+    color: var(--color-ink-brand);
+  }
+  .hero-lede {
+    margin: 0 0 0.8rem;
+    max-width: 36em;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: var(--color-ink);
+  }
+  .hero-hub {
+    margin: 0;
+    max-width: 36em;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-ink-muted);
+  }
+  .hero-formats {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 1.6rem 0 0.4rem;
+  }
+  .fmt-chip {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.3rem 0.7rem;
+    border-radius: 6px;
+    border: 1.5px solid currentColor;
+    background: var(--color-canvas);
+  }
+  .fmt-qr { color: var(--color-fmt-qr); }
+  .fmt-micro { color: var(--color-fmt-micro); }
+  .fmt-rmqr { color: var(--color-fmt-rmqr); }
+  .fmt-link {
+    color: var(--color-ink-muted);
+    font-size: 1rem;
+  }
+  .hero-actions {
+    display: inline-flex;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+    margin-top: 1.6rem;
+  }
+  .cta-primary, .cta-secondary {
+    display: inline-block;
+    padding: 0.65rem 1.3rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .cta-primary {
+    background: var(--color-ink-brand);
+    color: #ffffff;
+  }
+  .cta-primary:hover { transform: translateY(-1px); }
+  .cta-secondary {
+    background: transparent;
+    color: var(--color-ink);
+    border: 1px solid var(--color-line);
+  }
+  .cta-secondary:hover { background: var(--color-canvas-soft); }
+  .hero-sibling {
+    margin: 1.1rem 0 0;
+    font-size: 0.9rem;
+    color: var(--color-ink-muted);
+  }
+  .hero-sibling a {
+    color: var(--color-ink-brand);
+    font-weight: 550;
+  }
+  .hero-sibling a:hover {
+    text-decoration: underline;
+  }
+  .hero-br { display: none; }
+  @media (min-width: 960px) {
+    .hero-br { display: inline; }
+  }
+
+  /* The symbol plate: a real QR Code, drawn at one viewBox unit per module.
+     The quiet zone and the modules keep their own colours in both themes. */
+  .hero-symbol {
+    margin: 0;
+    justify-self: center;
+    width: 100%;
+    max-width: 400px;
+  }
+  .symbol-plate {
+    position: relative;
+    padding: 0.85rem;
+    background: #f5f8f6;
+    border: 1px solid var(--color-line);
+    border-radius: 18px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+  .symbol-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .symbol-quiet { fill: #f5f8f6; }
+  .symbol-module {
+    fill: #101c19;
+    opacity: 0;
+    animation: module-in 0.3s ease forwards;
+  }
+  @keyframes module-in {
+    to { opacity: 1; }
+  }
+  .symbol-beam {
+    position: absolute;
+    left: 0.85rem;
+    right: 0.85rem;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(to right, transparent, var(--color-beam), transparent);
+    box-shadow: 0 0 10px var(--color-beam);
+    pointer-events: none;
+    opacity: 0;
+    animation: scan 5s linear 1.2s infinite;
+  }
+  @keyframes scan {
+    0% { top: 0; opacity: 0; }
+    6% { opacity: 0.9; }
+    94% { opacity: 0.9; }
+    100% { top: 100%; opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .symbol-module { animation: none; opacity: 1; }
+    .symbol-beam { display: none; }
+  }
+  .symbol-caption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.9rem;
+    text-align: center;
+  }
+  .symbol-payload {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+  }
+  .symbol-meta {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+  }
+
+  @media (max-width: 900px) {
+    .hero {
+      padding-top: 3.5rem;
+    }
+    .hero-inner {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+    .hero-copy {
+      text-align: center;
+    }
+    .hero-lede,
+    .hero-hub {
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .hero-actions {
+      justify-content: center;
+    }
+  }
+</style>

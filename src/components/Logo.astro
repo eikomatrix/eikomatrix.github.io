@@ -1,0 +1,48 @@
+---
+/**
+ * Logo — the finder pattern: a seven-module square ring, a five-module inner
+ * ring, and a three-module core, the mark a QR scanner locks onto. The core
+ * is the scan beam; the small tick is the timing module beside the pattern.
+ */
+interface Props {
+  size?: number;
+}
+const { size = 32 } = Astro.props;
+---
+
+<svg
+  class="brand-logo"
+  width={size}
+  height={size}
+  viewBox="0 0 64 64"
+  role="img"
+  aria-label="eikomatrix logo"
+>
+  <rect x="2" y="2" width="60" height="60" rx="14" class="logo-plate"></rect>
+  <rect x="11" y="11" width="42" height="42" class="logo-ring"></rect>
+  <rect x="17" y="17" width="30" height="30" class="logo-ring-inner"></rect>
+  <rect x="23" y="23" width="18" height="18" class="logo-core"></rect>
+  <rect x="47" y="47" width="6" height="6" class="logo-tick"></rect>
+</svg>
+
+<style>
+  .brand-logo {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .logo-plate {
+    fill: var(--color-ink-brand);
+  }
+  .logo-ring {
+    fill: #ffffff;
+  }
+  .logo-ring-inner {
+    fill: var(--color-ink-brand);
+  }
+  .logo-core {
+    fill: var(--color-beam);
+  }
+  .logo-tick {
+    fill: #ffffff;
+  }
+</style>
