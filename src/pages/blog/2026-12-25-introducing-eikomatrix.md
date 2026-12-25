@@ -19,9 +19,17 @@ A second failure mode is structural. Most tools give one symbology the role of t
 
 eikomatrix is that model for 2-D matrix symbols. It is the Eikomatrix Matrix Symbol Model, the matrix-symbol super-model of the claricle package map, and it is published on crates.io at 0.1.1 from the [eikomatrix/eikomatrix](https://github.com/eikomatrix/eikomatrix) repository.
 
+One model for the resolved symbol separates two questions that symbology-specific tools tend to tangle together: what the symbol *says* — the symbology's vocabulary of versions, masks, error-correction levels and segment modes — and what the symbol *is* — a grid of dark and light modules with a quiet zone. The first question belongs to the format model and is answered per symbology; the second belongs to the Matrix and is answered once. A consumer that only needs the grid never has to learn either symbology's vocabulary, and a new symbology can join the family without changing the consumer.
+
 The central type is the `Matrix`. A Matrix carries the module grid — the width and height of the symbol, and the row-major buffer of dark and light modules — together with the quiet zone, which is the light border measured in modules that projections apply around the grid. The quiet zone is metadata rather than part of the grid: a projection reads the count and applies the border itself.
 
 The projection traits are `ToMatrix` and `FromMatrix`. A format model implements `ToMatrix` to project its own model into a Matrix, and `FromMatrix` to build its own model from a Matrix. Both traits answer with the shared `LossReport`: the report is empty when a projection is faithful, and it carries one `LossEntry` per loss, each with a machine-readable code and a human-readable detail, when a projection cannot carry a detail across. The LossReport doubles as the projection error, so a projection that cannot run states its reason in the same terms as a projection that ran with a loss.
+
+### What the Matrix holds, and what it does not
+
+The Matrix is pure data. It carries the width and height of the symbol in modules, the row-major buffer of dark and light modules, and the quiet zone as a count of modules. Two matrices are equal when their extents, module grids and quiet zones agree — the property that lets two independent implementations be compared by projecting both onto the super-model, without either one knowing the other's serialization.
+
+It serializes nothing and performs no I/O. A Matrix cannot be asked for a QR version or a Data Matrix size class, because the type does not have those concepts; it holds the resolved symbol, with the mask already applied and the error correction already in place, and the quiet zone as a resolved module count. A projection that needs a border reads the count and applies the border itself.
 
 ## The boundary
 
@@ -36,6 +44,24 @@ The first format model is `eikomatrix-qr`, published on crates.io at 0.1.2 from 
 The decoder reverses the encoding pipeline. It reads the format and version information, unmasks, de-interleaves and Reed–Solomon-corrects the codewords, and parses the segment stream, including the ECI, Structured Append and FNC1 headers, for QR Code, Micro QR Code and rMQR matrices. The behaviour of the engine is cross-checked against established references: Segno for the feature-complete QR matrix, Nayuki's qrcodegen for the core encoding algorithm, and rmqrcode for the rMQR references.
 
 eikomatrix-qr also carries the eikomatrix projection: `QrMatrix` implements `ToMatrix` and `FromMatrix`, so a QR symbol projects into the super-model and comes back. Its SVG and PNG output is not an ad-hoc drawing path. SVG is produced through the eikogram Drawing Model and PNG through the eikopixel Surface, so a symbol's drawing projection and its raster projection travel the same super-models as the rest of the package map.
+
+## Working with the model
+
+The Ruby package is the native binding to the `eikomatrix` Rust crate, and it shows the shape of the model directly:
+
+```ruby
+require "eikomatrix"
+
+matrix = Eikomatrix::Matrix.new(3, 2, [true, false, false, false, false, true], 2)
+matrix.width      # => 3
+matrix.height     # => 2
+matrix.quiet_zone # => 2
+matrix.modules    # => [true, false, false, false, false, true] (row-major, true = dark)
+matrix.rows       # => [[true, false, false], [false, false, true]]
+matrix.to_ascii   # => "#..\n..#\n"
+```
+
+A matrix that cannot be built raises `Eikomatrix::LossError`, carrying the `Eikomatrix::LossReport`: the report is empty when a projection is faithful, and it carries one `LossEntry` per loss — a machine-readable code and a human-readable detail — when a projection cannot carry a detail across. The report doubles as the projection error, so a projection that cannot run states its reason in the same terms as a projection that ran with a loss.
 
 ## The runtimes
 
@@ -69,6 +95,12 @@ The register on this site is the authoritative statement of what each project is
 | eikomatrix-ruby | Command: the eikomatrix validate command | RubyGems eikomatrix 0.1.0 |
 
 The program is organized by model family: the eikomatrix organization on GitHub carries the matrix-symbol family — the super-model, the format model, the bindings, the command and this site — the eikogram organization carries the vector family, and the eikopixel organization carries the raster family. The claricle organization is the suite and hub: the claricle gem and its command-line tool compose the family libraries. The program is maintained by Ribose Inc.
+
+## Status
+
+The super-model crate is published on crates.io at 0.1.1, the QR format model at 0.1.2, the Ruby binding at 0.1.7, the Python and TypeScript bindings at 0.1.0, and the `eikomatrix` command at 0.1.0. The QR engine is a clean-room implementation of ISO/IEC 18004:2024 and ISO/IEC 23941:2022, cross-checked against Segno, Nayuki's qrcodegen and rmqrcode; its decoder reverses the encoding pipeline for QR Code, Micro QR Code and rMQR matrices.
+
+The boundary of what exists is stated rather than implied: the Ruby `eikomatrix` command validates module-grid text files and reports PNG projections as invalid, while the Rust `eikomatrix` command validates PNG projections too; the remaining work is tracked in the issues of the respective repositories.
 
 ## Boundaries
 
