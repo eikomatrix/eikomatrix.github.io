@@ -56,7 +56,7 @@ describe('NewsML-G2 spoke emission', () => {
     const newsItems = feedXml.match(/<newsItem\b/g) ?? [];
     expect(newsItems.length).toBe(posts.length);
 
-    // 3. Every canonical equals https://www.eikopixel.org/blog/<date>-<slug>
+    // 3. Every canonical equals https://eikomatrix.github.io/blog/<date>-<slug>
     //    and matching built page dist/blog/<date>-<slug>/index.html exists
     const canonicals = [...feedXml.matchAll(/<link\s+rel="irel:canonical"\s+href="([^"]+)"/g)].map(
       (m) => m[1],
