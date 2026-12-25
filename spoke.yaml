@@ -1,5 +1,6 @@
 id: eikomatrix
+siteId: eikomatrix-org
 name: Eikomatrix
-base: https://eikomatrix.github.io
+base: https://www.eikomatrix.org
 contentDir: src/pages/blog
 outDir: dist/news-data

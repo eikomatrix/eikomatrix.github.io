@@ -6,8 +6,8 @@ quiet zone, the `ToMatrix` and `FromMatrix` projection traits, and the shared
 `LossReport`.
 
 Built with [Astro](https://astro.build), Vue islands, and Tailwind CSS v4.
-Served from `eikomatrix.github.io` via GitHub Pages (no custom domain is set;
-a custom domain would need a `public/CNAME`).
+Served from [www.eikomatrix.org](https://www.eikomatrix.org) via GitHub Pages
+(the custom domain is set in `public/CNAME`).
 
 Sibling sites: [eikogram](https://www.eikogram.org), the vector super-model
 (the Eikogram Drawing Model), and [eikopixel](https://www.eikopixel.org), the
@@ -36,7 +36,7 @@ npm run check:conformance   # baseline site checks against dist/
   the grid and the filter island). Every entry is a real repository; registry
   links exist only for published packages.
 - `src/data/site-symbol.ts` — the QR symbol drawn in the hero: a real QR Code
-  for `https://eikomatrix.github.io/` produced by the published `@eikomatrix/qr`
+  for `https://www.eikomatrix.org/` produced by the published `@eikomatrix/qr`
   package.
 - `src/components/ModelFlow.astro` — the signature diagram: eikomatrix at the
   centre, `eikomatrix-qr` projecting through the traits, the runtime bindings

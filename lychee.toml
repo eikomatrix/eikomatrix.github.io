@@ -9,9 +9,8 @@ include = ["dist/**/*.html"]
 
 exclude = [
   # The site's own origin is checked as local files; fetching canonicals of
-  # not-yet-published pages from production would always fail. The site is
-  # served from eikomatrix.github.io via GitHub Pages (no custom domain yet).
-  '^https://eikomatrix\.github\.io',
+  # not-yet-published pages from production would always fail.
+  '^https://www\.eikomatrix\.org',
   # The sibling sites eikogram.org and eikopixel.org are live over HTTPS and
   # are checked like any other external link.
   # npm's web client answers non-browser user agents with HTTP 403, so the

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-The public eikomatrix site — `eikomatrix.github.io` via GitHub Pages (no custom domain; do not add a `public/CNAME` without the owner's decision). Astro 7 + Vue islands + Tailwind CSS v4; requires Node >= 22.12. The site is the home of the Eikomatrix Matrix Symbol Model: the format-free 2-D matrix-symbol super-model, the QR Code and rMQR format model eikomatrix-qr, its runtime bindings, and the eikomatrix command.
+The public eikomatrix site — [www.eikomatrix.org](https://www.eikomatrix.org) via GitHub Pages (custom domain in `public/CNAME`). Astro 7 + Vue islands + Tailwind CSS v4; requires Node >= 22.12. The site is the home of the Eikomatrix Matrix Symbol Model: the format-free 2-D matrix-symbol super-model, the QR Code and rMQR format model eikomatrix-qr, its runtime bindings, and the eikomatrix command.
 
 ## Workflow
 
@@ -30,7 +30,7 @@ never commit them.
 ## Architecture
 
 - `src/data/projects.ts` is the **project register** — the single source of truth for the project grid, the role filter, and the About page's syntax matrix. Each entry declares `role`, `syntaxes[]` (from the `Format` union), `packaging`, and `status`, and the registry fields `crate` / `gem` / `npm` / `pypi` only where the package is actually published. The sanity tests enforce vocabulary closure and core-syntax coverage — extend them when extending the register.
-- `src/data/site-symbol.ts` is the hero's QR symbol: a real QR Code for `https://eikomatrix.github.io/` produced by the published `@eikomatrix/qr` encoder (version 3, error correction M, mask 0, 29 × 29 modules, 4-module quiet zone). If the site URL changes, regenerate it with the package; do not hand-edit the rows.
+- `src/data/site-symbol.ts` is the hero's QR symbol: a real QR Code for `https://www.eikomatrix.org/` produced by the published `@eikomatrix/qr` encoder (version 3, error correction M, mask 0, 29 × 29 modules, 4-module quiet zone). If the site URL changes, regenerate it with the package; do not hand-edit the rows.
 - **Blog posts** are markdown in `src/pages/blog/` named `<date>-<slug>.md`, with `layout: ../../components/BlogPostLayout.astro` and frontmatter `title` / `date` / `description` / `authors: []`. The index lists them via `import.meta.glob('./*.md')` — there are no content collections. The feed is linked only via the RSS-style icon next to the index heading — **never mention the feed or site machinery in published prose**.
 - **Published prose follows the house writing style** (`~/src/oimlsmart/branding/WRITING-STYLE.md`): complete declarative sentences, problem before solution, parallel enumerations, explicit boundaries, grounded claims, first-use term expansion, third person. Introductions develop their subject; they never announce infrastructure.
 - Pages: `index.astro` (hero, model flow, thesis, featured grid, quickstart), `projects/index.astro`, `about.astro` (purpose, register-driven syntax × role matrix, visible h-card identity block), `guide/`, `blog/`. `BaseLayout.astro` emits the organization JSON-LD. Global heading scale, brand tokens and dark mode live in `src/styles/brand.css`; component styles are scoped and override the globals.
